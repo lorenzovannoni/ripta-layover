@@ -20,6 +20,6 @@ summary(otp$Delay.Sec)
 sum(otp$Delay.Sec > 1800)   # more than 30 min late
 sum(otp$Delay.Sec < -600)   # more than 10 min early
 
-otp |> distinct(Date, Route, Trip) |> nrow()
-otp |> distinct(Date, RunId) |> nrow()
+otp %>% distinct(Date, Route, Trip) %>% nrow()
+otp %>% distinct(Date, RunId) %>% nrow()
 
