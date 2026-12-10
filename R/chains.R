@@ -32,7 +32,13 @@ run_chains <- function(trips) {
       next_start_delay = lead(start_delay),
       next_route = lead(Route),
       next_trip = lead(Trip),
-      next_first_sched = lead(first_sched)) %>%
+      next_first_sched = lead(first_sched),
+      layover = as.numeric(difftime(next_first_sched,
+                                    last_sched,
+                                    units = "mins")),
+      slack = as.numeric(difftime(next_first_sched,
+                                  last_actual,
+                                  units = "mins"))) %>%
     ungroup()
 }
 
