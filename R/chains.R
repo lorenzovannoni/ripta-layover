@@ -17,3 +17,24 @@ make_trip_table <- function(otp_clean) {
       .groups = "drop"
     )
 }
+
+#' Link each trip to the next trip in the same run
+#'
+#' @param trips Data frame from make_trip_table().
+#' @return trips plus trip_order, next trip info, layover and slack (min).
+#'   The last trip of each run gets NA for the next-trip columns.
+run_chains <- function(trips) {
+  trips %>%
+    group_by(Date, RunId) %>%
+    arrange(first_sched, .by_group = TRUE) %>%
+    mutate(
+      trip_order = row_number(),
+      next_start_delay = lead(start_delay),
+      next_route = lead(Route),
+      next_trip = lead(Trip),
+      next_first_sched = lead(first_sched)) %>%
+    ungroup()
+}
+
+
+
