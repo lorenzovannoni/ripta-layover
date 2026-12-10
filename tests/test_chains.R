@@ -30,13 +30,15 @@ fake_trips <- tibble(
   Route = "1", Trip = c("C", "A", "B"),
   first_sched = as.POSIXct(c("2024-01-01 09:35", "2024-01-01 08:00", "2024-01-01 08:50")),
   last_sched  = as.POSIXct(c("2024-01-01 10:10", "2024-01-01 08:40", "2024-01-01 09:30")),
-  last_actual = as.POSIXct(c("2024-01-01 10:10", "2024-01-01 08:47", "2024-01-01 09:31")),
-  start_delay = c(1, 0, 2)
+  last_actual = as.POSIXct(c("2024-01-01 10:07", "2024-01-01 08:47", "2024-01-01 09:31")),
+  start_delay = c(1, 0, 2),
+  end_delay   = c(-3, 7, 1)    # last_actual minus last_sched, in minutes
 )
 chains <- run_chains(fake_trips)
 
 stopifnot(identical(chains$Trip, c("A", "B", "C")))           # sorted by time
 stopifnot(identical(chains$layover, c(10, 5, NA)))            # planned breaks
 stopifnot(identical(chains$next_start_delay, c(2, 1, NA)))    # last trip has no next
+stopifnot(identical(chains$end_status, c("Late", "On time", "Early")))  # 7 late, 1 late, 3 early
 
 cat("All tests passed\n")
