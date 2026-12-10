@@ -21,9 +21,11 @@ read_ridership <- function(path) {
 #' or Trip are missing. 
 clean_ridership <- function(ridership_raw) {
   ridership_raw %>%
+    distinct() %>%
     mutate(Date = as.Date(Date),
            Trip = as.character(Trip),
            Route = as.character(Route),
+           RunId = as.character(RunId),
            is_missing = if_any(c(Date, Route, Trip), is.na))
 }
 
