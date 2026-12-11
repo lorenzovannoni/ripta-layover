@@ -1,3 +1,7 @@
+# Explore how long layovers are (minutes between trips in the same run)
+# Runs the pipeline first so the chains table exists.
+source("run_analysis.R")
+
 chains %>%
   filter(layover <= 120) %>%
   ggplot(aes(x = layover)) +
