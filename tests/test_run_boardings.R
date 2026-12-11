@@ -36,7 +36,6 @@ boardings <- run_boardings(fake_ride)
 # run_boardings()
 
 test_that("run_boardings() returns Date, Route, Trip and boardings", {
-  # .groups = "drop" must have a dot, or an extra 'groups' column appears
   expect_equal(names(boardings), c("Date", "Route", "Trip", "boardings"))
 })
 
@@ -53,7 +52,6 @@ test_that("run_boardings() counts the same trip on different days separately", {
 })
 
 test_that("run_boardings() adds up Ride.Count, not just the number of rows", {
-  # Trip 11 has 2 rows, but Ride.Count is 1 + 2 = 3
   trip11 <- boardings$boardings[boardings$Trip == "11"]
   expect_equal(trip11, 3)
 })
@@ -67,7 +65,6 @@ test_that("run_boardings() has no more trips than the trip table", {
 })
 
 test_that("every boardings trip appears in the trip table", {
-  # anti_join() keeps boarding rows with no match in trips
   unmatched <- anti_join(boardings, fake_trips, by = c("Date", "Route", "Trip"))
   expect_equal(nrow(unmatched), 0)
 })
