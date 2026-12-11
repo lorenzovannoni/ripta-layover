@@ -45,6 +45,23 @@ The analysis uses two simulated January 2024 datasets provided by Professor Paul
 | Boardings | Total number of riders on a trip (the sum of `Ride.Count`). |
 | Next-trip boardings | Riders on the next trip in the same run (people actually affected). |
 
+## General Approach/Psuedocode 
+
+## Method
+Project inputs: OTP data with one row for every trip per timepoint
+                Ridership Data with one row per boarding
+1. otp_clean(): takes the OTP data and cleans it by removing duplicates, changing classes to make data more workable and
+   computing the delays in minutes
+2. trips(): takes the clean otp makes a table with one row per every trip
+3. chains(): takes trips (ordered by start time) and gives us the next trip, the layover (scheduled start-  scheduled end),
+   slack (scheduled start - actual end)
+4. rid_clean(): takes the ridership data and cleans it by changing classes to make data more workable and flagging 
+   missingness
+5. boardings(): takes the clean ridership data and sums the Ride.count column for each date, route, trip combo
+6. weighted_trips(): takes boardings and chains to weight trips based on how many riders are affected. 
+   
+
+
 ## Plan Order 
 
 `run_analysis.R` runs our steps in order. Each single step is a function in `R/` with a corresponding test that is in `tests/`.
