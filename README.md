@@ -46,8 +46,6 @@ The analysis uses two simulated January 2024 datasets provided by Professor Paul
 | Next-trip boardings | Riders on the next trip in the same run (people actually affected). |
 
 ## General Approach/Psuedocode 
-
-## Method
 Project inputs: OTP data with one row for every trip per timepoint
                 Ridership Data with one row per boarding
 1. otp_clean(): takes the OTP data and cleans it by removing duplicates, changing classes to make data more workable and
