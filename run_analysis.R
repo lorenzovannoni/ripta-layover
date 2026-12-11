@@ -21,6 +21,16 @@ otp_clean <- clean_otp(otp)
 trips <- make_trip_table(otp_clean)
 chains <- run_chains(trips)
 
+# ---- Step 3: Load and clean ridership ----             
+ridership <- read_ridership(ridership_path)               
+rid_clean <- clean_ridership(ridership)
+
+# ---- Step 4: Boardings per trip ----                    
+boardings <- run_boardings(rid_clean)                     
+
+# ---- Step 5: Weight each trip by next-trip riders ---- 
+weighted_chain <- weighted_trips(chains, boardings)             
+
 # ---- Pipeline checks ----
 
 test_that("run_chains() doesn't add or remove rows", {
@@ -35,4 +45,13 @@ test_that("the number of non-NA layovers equals trips minus runs", {
   expect_equal(sum(!is.na(chains$layover)),
                (nrow(trips) - nrow(distinct(trips, Date, RunId))))
 })
+
+test_that("weighted_trips() doesn't add or remove rows", {     
+  expect_equal(nrow(chains_w), nrow(chains))                   
+})                                                            
+
+test_that("next_boardings is never NA or negative", {          
+  expect_false(any(is.na(chains_w$next_boardings)))           
+  expect_true(all(chains_w$next_boardings >= 0))               
+})                                                             
 
