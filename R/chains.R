@@ -21,7 +21,8 @@ make_trip_table <- function(otp_clean) {
 #' Link each trip to the next trip in the same run
 #'
 #' @param trips Data frame from make_trip_table().
-#' @return trips plus trip_order, next trip info, layover and slack (min).
+#' @return trips plus trip_order, next trip info, layover and slack (min),
+#'   and end_status ("Early", "On time" or "Late", from end_delay).
 #'   The last trip of each run gets NA for the next-trip columns.
 run_chains <- function(trips) {
   trips %>%
