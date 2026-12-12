@@ -7,9 +7,13 @@ library(tidyverse)
 library(testthat)
 source("R/load_otp.R")
 source("R/chains.R")
+source("R/load_ridership.R")
+source("R/run_boardings.R")
+source("R/weighted_trips.R")
 set.seed(1560)   # makes any random steps repeat exactly
 
-otp_path <- "data/otp_simulated_january.csv"
+otp_path       <- "data/otp_simulated_january.csv"
+ridership_path <- "data/ridership_simulated_january.csv"
 
 # ---- Step 1: Load and clean OTP ----
 
@@ -47,11 +51,11 @@ test_that("the number of non-NA layovers equals trips minus runs", {
 })
 
 test_that("weighted_trips() doesn't add or remove rows", {     
-  expect_equal(nrow(chains_w), nrow(chains))                   
+  expect_equal(nrow(weighted_chain), nrow(chains))                   
 })                                                            
 
 test_that("next_boardings is never NA or negative", {          
-  expect_false(any(is.na(chains_w$next_boardings)))           
-  expect_true(all(chains_w$next_boardings >= 0))               
+  expect_false(any(is.na(weighted_chain$next_boardings)))           
+  expect_true(all(weighted_chain$next_boardings >= 0))               
 })                                                             
 
