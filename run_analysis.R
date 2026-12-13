@@ -10,6 +10,7 @@ source("R/chains.R")
 source("R/load_ridership.R")
 source("R/run_boardings.R")
 source("R/weighted_trips.R")
+source("R/layover_rules.R")
 set.seed(1560)   # makes any random steps repeat exactly
 
 otp_path       <- "data/otp_simulated_january.csv"
