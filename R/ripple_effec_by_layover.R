@@ -27,4 +27,4 @@ ripple_effec_by_layover <- function(weighted){
       n_layovers = n(),
       .groups = "drop"
     )
-}
+} 
