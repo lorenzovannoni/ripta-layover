@@ -29,8 +29,8 @@ chains <- run_chains(trips)
 
 # ---- Step: Simulate layover rules ----
 results <- bind_rows(
-  simulate_run(chains, "current"),
-  simulate_run(chains, "equal")
+  simulate_run(weighted_chain, "current"),
+  simulate_run(weighted_chain, "equal")
 )
 results
 
