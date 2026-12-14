@@ -60,3 +60,6 @@ data/
 
 # Mac system files
 .DS_Store
+
+# Plots made by run_analysis.R (rerun to recreate)
+figures/

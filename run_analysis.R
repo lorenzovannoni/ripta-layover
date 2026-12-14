@@ -12,6 +12,7 @@ source("R/run_boardings.R")
 source("R/weighted_trips.R")
 source("R/layover_rules.R")
 source("R/simulate.R")
+source("R/plots.R")
 set.seed(1560)   # makes any random steps repeat exactly
 
 otp_path       <- "data/otp_simulated_january.csv"
@@ -38,6 +39,12 @@ weighted_chain <- weighted_trips(chains, boardings)
 # ---- Step 6: Simulate layover rules ----
 results <- optimize_layover(weighted_chain)
 results
+
+# ---- Step 7: Plots ----
+dir.create("figures", showWarnings = FALSE)
+results_plot <- plot_results_fancy(results)
+results_plot
+ggsave("figures/results.png", results_plot, width = 9, height = 5, dpi = 300)
 
 # ---- Pipeline checks ----
 

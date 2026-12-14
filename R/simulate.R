@@ -1,9 +1,11 @@
 #' Predict next-trip lateness under a layover rule
 #'
-#' @param chains Data frame from run_chains() (with weight, once added).
+#' @param chains Data frame from weighted_trips() (run chains plus next_boardings).
 #' @param rule Text: passed to apply_rule().
 #' @param max_layover Passed to apply_rule().
-#' @return Returns one row with the rule and the corresponding average lateness
+#' @return One row: rule, mean_delay (average predicted next-trip lateness, min)
+#'   and weighted_delay (the same average weighted by next-trip riders;
+#'   trips with unknown riders get weight 0).
 simulate_run <- function(chains, rule = "current", max_layover = 60) {
   apply_rule(chains, rule, max_layover) %>%
     filter(!is.na(layover)) %>%
