@@ -10,6 +10,8 @@ source("R/chains.R")
 source("R/load_ridership.R")
 source("R/run_boardings.R")
 source("R/weighted_trips.R")
+source("R/ripple_by_layover.R")   
+source("R/model.R")               
 source("R/layover_rules.R")
 source("R/simulate.R")
 source("R/plots.R")
@@ -36,11 +38,17 @@ boardings <- run_boardings(rid_clean)
 # ---- Step 5: Weight each trip by next-trip riders ----
 weighted_chain <- weighted_trips(chains, boardings)
 
-# ---- Step 6: Simulate layover rules ----
+# ---- Step 6: Ripple results ----                                     
+ripple <- ripple_by_layover(weighted_chain)                            
+ripple_events <- events(weighted_chain)                                
+ripple                                                                 
+ripple_events  
+
+# ---- Step 7: Simulate layover rules ----
 results <- optimize_layover(weighted_chain)
 results
 
-# ---- Step 7: Plots ----
+# ---- Step 8: Plots ----
 dir.create("figures", showWarnings = FALSE)
 results_plot <- plot_results_fancy(results)
 results_plot
@@ -63,6 +71,10 @@ test_that("the number of non-NA layovers equals trips minus runs", {
 
 test_that("weighted_trips() doesn't add or remove rows", {
   expect_equal(nrow(weighted_chain), nrow(chains))
+})
+
+test_that("next_boardings is never negative", {                       
+  expect_true(all(weighted_chain$next_boardings >= 0, na.rm = TRUE))   
 })
 
 test_that("next_boardings is never NA or negative", {
