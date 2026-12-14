@@ -1,0 +1,31 @@
+# Tests for R/simulate.R
+library(tidyverse)
+library(testthat)
+source("R/layover_rules.R")
+source("R/simulate.R")
+
+# One driver's day: A ends 7 late before a 4-min break,
+# B ends 12 late before a 16-min break, C is the last trip.
+fake <- tibble(
+  Date = as.Date("2024-01-01"), RunId = "5",
+  Trip = c("A", "B", "C"),
+  end_delay = c(7, 12, 0),
+  layover = c(4, 16, NA),
+  next_start_delay = c(4.5, 2, NA)
+)
+
+test_that("equal rule gives the hand-computed average", {
+  # Breaks become 10 and 10.
+  # A: spill 3 -> 0, base 1.5, predicted 1.5
+  # B: spill 0 -> 2, base 2,   predicted 4
+  # average = (1.5 + 4) / 2 = 2.75
+  result <- simulate_run(fake, "equal")
+  expect_equal(result$mean_delay, 2.75)
+})
+
+test_that("current rule reproduces the actual delays", {
+  # Breaks stay 4 and 16, so predicted = actual: 4.5 and 2
+  # average = (4.5 + 2) / 2 = 3.25
+  result <- simulate_run(fake, "current")
+  expect_equal(result$mean_delay, 3.25)
+})
