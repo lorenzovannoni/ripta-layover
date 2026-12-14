@@ -38,3 +38,16 @@ test_that("weighted delay skips trips with unknown ridership", {
   expect_equal(result$weighted_delay, 1.5)
 })
 
+test_that("optimize_layover ranks rules and computes change vs current", {
+  # With cutoffs = 60: one "current" row + one "equal" row.
+  # Weighted delay (only trip A has known riders):
+  #   current: A starts 4.5 late -> 4.5
+  #   equal:   A starts 1.5 late -> 1.5
+  # change for equal = 1.5 - 4.5 = -3, so equal ranks first.
+  result <- optimize_layover(fake, cutoffs = 60)
+  
+  expect_equal(nrow(result), 2)
+  expect_equal(result$rule[1], "equal")
+  expect_equal(result$change[result$rule == "equal"], -3)
+  expect_equal(result$change[result$rule == "current"], 0)
+})
