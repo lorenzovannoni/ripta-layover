@@ -12,7 +12,7 @@
 #'   (average delay that carries over as predicated by model)
 #'   n_layovers (the amount of layovers in a bucket)
 
-ripple_effec_by_layover <- function(weighted){
+ripple_by_layover <- function(weighted){
   weighted %>% filter(!is.na(layover), !is.na(next_start_delay)) %>%
     mutate(
       buckets = cut(layover,
