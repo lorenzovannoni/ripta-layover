@@ -11,7 +11,8 @@ fake <- tibble(
   Trip = c("A", "B", "C"),
   end_delay = c(7, 12, 0),
   layover = c(4, 16, NA),
-  next_start_delay = c(4.5, 2, NA)
+  next_start_delay = c(4.5, 2, NA),
+  next_boardings = c(10, NA, NA)
 )
 
 test_that("equal rule gives the hand-computed average", {
@@ -29,3 +30,11 @@ test_that("current rule reproduces the actual delays", {
   result <- simulate_run(fake, "current")
   expect_equal(result$mean_delay, 3.25)
 })
+
+test_that("weighted delay skips trips with unknown ridership", {
+  # Under "equal": A predicted 1.5 with 10 riders, B predicted 4 with unknown riders.
+  # B gets weight 0, so only A counts: weighted = 1.5
+  result <- simulate_run(fake, "equal")
+  expect_equal(result$weighted_delay, 1.5)
+})
+
