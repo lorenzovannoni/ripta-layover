@@ -18,7 +18,7 @@ plot_results <- function(results) {
          title = "Rider-weighted lateness under each schedule") +
     theme_minimal()
 }
-plot_results(results)
+
 
 #' Arrow chart: how far each cutoff moves rider lateness from the current schedule
 #'
@@ -74,4 +74,4 @@ plot_results_fancy <- function(results) {
     )
 }
 
-plot_results_fancy(results)
+
