@@ -11,6 +11,7 @@ source("R/load_ridership.R")
 source("R/run_boardings.R")
 source("R/weighted_trips.R")
 source("R/layover_rules.R")
+source("R/simulate.R")
 set.seed(1560)   # makes any random steps repeat exactly
 
 otp_path       <- "data/otp_simulated_january.csv"
@@ -26,14 +27,21 @@ otp_clean <- clean_otp(otp)
 trips <- make_trip_table(otp_clean)
 chains <- run_chains(trips)
 
-# ---- Step 3: Load and clean ridership ----             
+# ---- Step: Simulate layover rules ----
+results <- bind_rows(
+  simulate_run(chains, "current"),
+  simulate_run(chains, "equal")
+)
+results
+
+# ---- Step 4: Load and clean ridership ----             
 ridership <- read_ridership(ridership_path)               
 rid_clean <- clean_ridership(ridership)
 
-# ---- Step 4: Boardings per trip ----                    
+# ---- Step 5: Boardings per trip ----                    
 boardings <- run_boardings(rid_clean)                     
 
-# ---- Step 5: Weight each trip by next-trip riders ---- 
+# ---- Step 6: Weight each trip by next-trip riders ---- 
 weighted_chain <- weighted_trips(chains, boardings)             
 
 # ---- Pipeline checks ----
@@ -59,4 +67,9 @@ test_that("next_boardings is never NA or negative", {
   expect_false(any(is.na(weighted_chain$next_boardings)))           
   expect_true(all(weighted_chain$next_boardings >= 0))               
 })                                                             
+
+test_that("mean_delay matches reality", {
+  expect_equal(results$mean_delay[results$rule == "current"],
+               mean(pmax(0, chains$next_start_delay), na.rm = TRUE))
+})
 
