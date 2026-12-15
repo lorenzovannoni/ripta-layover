@@ -86,8 +86,36 @@ Project inputs: OTP data with one row for every trip per point of time
 | 5. Count boardings | `run_boardings()` | `R/run_boardings.R` | One row per trip with total `boardings` |
 | 6. Weight by riders | `weighted_trips()` | `R/weighted_trips.R` | The chains table plus `next_boardings` |
 
-## Testing 
-Each of our functions has a test located in the tests folder that can be run using the following 
+## Testing
+Each function has tests in `tests/`, built on small made-up data with answers we checked by hand. Open the project and run any file, for example:
 
-source("tests/test_weighted_trips.R")
+```r
+source("tests/test_chains.R")
+```
+
+| Test file | Tests |
+| --- | --- |
+| `tests/test_load_otp.R` | `read_otp()`, `clean_otp()` |
+| `tests/test_chains.R` | `make_trip_table()`, `run_chains()` |
+| `tests/test_load_ridership.R` | `read_ridership()`, `clean_ridership()` |
+| `tests/test_run_boardings.R` | `run_boardings()` |
+| `tests/test_weighted_trips.R` | `weighted_trips()` |
+| `tests/test_ripple_by_layover.R` | `ripple_by_layover()` |
+| `tests/test_model.R` | `shift_up()`, `events()` |
+| `tests/test_layover_rules.R` | `apply_rule()` |
+| `tests/test_simulate.R` | `simulate_run()`, `optimize_layover()` |
+
+`run_analysis.R` also runs checks on the real data at the end, for example that no step adds or drops trips and that no layover is negative.
+
+## Repository structure
+
+| Folder / file | What's in it |
+| --- | --- |
+| `R/` | One file per step; each holds the functions for that step |
+| `tests/` | Tests for every function |
+| `run_analysis.R` | Runs the whole pipeline in order |
+| `explore/` | Early exploration scripts (not part of the pipeline) |
+| `figures/` | Plots made by `run_analysis.R` (git-ignored; rerun to recreate) |
+| `data/` | The CSVs (git-ignored; not in the repo) |
+
 
