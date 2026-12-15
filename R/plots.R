@@ -59,7 +59,9 @@ plot_results_fancy <- function(results) {
 #' @return A ggplot with two bars per layover group (actual & model).
 plot_ripple <- function(ripple) {
   plot_df <- ripple %>%
-    select(layover_bucket, actual_delay, model_delay) %>%
+    select(layover_bucket = buckets,
+           actual_delay   = physical_next_start,
+           model_delay    = model_leftover) %>%
     pivot_longer(c(actual_delay, model_delay),
                  names_to = "source", values_to = "delay") %>%
     mutate(
@@ -105,20 +107,15 @@ plot_ripple <- function(ripple) {
 #' @param ripple_events Data frame from events().
 #' @return A ggplot with two lines and confidence bands.
 plot_fade <- function(ripple_events) {
+  # events() already gives one row per k and shock group, with the mean
+  # start delay and its 95% confidence interval (ci_low, ci_high)
   plot_df <- ripple_events %>%
     filter(k >= 1, k <= 3) %>%
     mutate(group = if_else(shock, "After a late trip (5+ min)",
                            "After a normal trip")) %>%
-    group_by(group, k) %>%
-    summarise(
-      mean_delay = mean(delay_k, na.rm = TRUE),
-      se         = sd(delay_k, na.rm = TRUE) / sqrt(sum(!is.na(delay_k))),
-      .groups = "drop"
-    ) %>%
-    mutate(lo = mean_delay - 1.96 * se,
-           hi = mean_delay + 1.96 * se)
+    select(group, k, mean_delay = mean_start_delay, lo = ci_low, hi = ci_high)
   
-  colors <- c("After a late trip ( >5 min)" = "#1B6CA8",
+  colors <- c("After a late trip (5+ min)" = "#1B6CA8",
               "After a normal trip"        = "grey55")
   
   ggplot(plot_df, aes(x = k, y = mean_delay, color = group, fill = group)) +

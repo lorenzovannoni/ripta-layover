@@ -54,6 +54,14 @@ results_plot <- plot_results_fancy(results)
 results_plot
 ggsave("figures/results.png", results_plot, width = 9, height = 5, dpi = 300)
 
+ripple_plot <- plot_ripple(ripple)
+ripple_plot
+ggsave("figures/ripple.png", ripple_plot, width = 9, height = 5, dpi = 300)
+
+fade_plot <- plot_fade(ripple_events)
+fade_plot
+ggsave("figures/fade.png", fade_plot, width = 9, height = 5, dpi = 300)
+
 # ---- Pipeline checks ----
 
 test_that("run_chains() doesn't add or remove rows", {
@@ -75,13 +83,6 @@ test_that("weighted_trips() doesn't add or remove rows", {
 
 test_that("next_boardings is never negative", {                       
   expect_true(all(weighted_chain$next_boardings >= 0, na.rm = TRUE))   
-})
-
-test_that("next_boardings is never negative", {
-  n_negative <- weighted_chain %>%
-    filter(next_boardings < 0) %>%
-    nrow()
-  expect_equal(n_negative, 0)
 })
 
 weighted_chain %>%
