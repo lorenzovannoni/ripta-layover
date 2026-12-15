@@ -20,10 +20,10 @@ fake_boardings <- tibble(
   Date = as.Date("2024-01-02"), Route = c("1", "1"),
   Trip = c("A", "B"), boardings = c(30, 12)
 )
-weighted <- weighted_trips(fake_chains, fake_boardings)
+weighted <- weighted_trips(fake_chain, fake_boardings)
 
 test_that("weighted_trips() keeps the same number of rows", {
-  expect_equal(nrow(weighted), nrow(fake_chains))
+  expect_equal(nrow(weighted), nrow(fake_chain))
 })
 
 test_that("the next trip's riders land on the row before it", {

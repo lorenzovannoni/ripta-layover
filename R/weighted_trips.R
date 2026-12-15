@@ -7,8 +7,7 @@
 weighted_trips <- function(chains, boardings){
   chains %>% 
     left_join(boardings, by = c("Date", "next_route" = "Route", 
-                                "next_trip" = "Trip"), na_matches = "never") %>%
+                                "next_trip" = "Trip" ), na_matches = "never") %>%
     rename("next_boardings" = boardings)
 }
-
 
