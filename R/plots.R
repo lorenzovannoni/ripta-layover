@@ -1,25 +1,3 @@
-#' Rider-weighted lateness for each setting, shown as labeled points
-#'
-#' @param results Data frame from optimize_layover().
-#' @return A ggplot with one labeled point per setting.
-plot_results <- function(results) {
-  results <- results %>%
-    mutate(setting = ifelse(rule == "current", "Current", max_layover))
-  
-  ggplot(results) +
-    geom_label(aes(x = weighted_delay, y = setting,
-                   label = round(weighted_delay, 2), color = rule)) +
-    scale_y_discrete(limits = c("90", "60", "45", "30", "Current"),
-                     labels = c("Equal, 90-min cutoff", "Equal, 60-min cutoff",
-                                "Equal, 45-min cutoff", "Equal, 30-min cutoff",
-                                "Current schedule")) +
-    scale_color_brewer(palette = "Dark2", guide = "none") +
-    labs(x = "Avg. next-trip lateness per rider (min)", y = "",
-         title = "Rider-weighted lateness under each schedule") +
-    theme_minimal()
-}
-
-
 #' Arrow chart: how far each cutoff moves rider lateness from the current schedule
 #'
 #' @param results Data frame from optimize_layover().
