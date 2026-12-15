@@ -50,7 +50,7 @@ results
 
 # ---- Step 8: Plots ----
 dir.create("figures", showWarnings = FALSE)
-results_plot <- plot_results_fancy(results)
+results_plot <- plot_results(results)
 results_plot
 ggsave("figures/results.png", results_plot, width = 9, height = 5, dpi = 300)
 

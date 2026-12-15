@@ -3,7 +3,7 @@
 #' @param results Data frame from optimize_layover().
 #' @return A ggplot with one arrow per cutoff, starting at the current
 #'   schedule's lateness; the 60-min cutoff (our main choice) is highlighted.
-plot_results_fancy <- function(results) {
+plot_results <- function(results) {
   current <- results$weighted_delay[results$rule == "current"]
   
   plot_df <- results %>%
