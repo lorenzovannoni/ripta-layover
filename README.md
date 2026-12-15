@@ -2,7 +2,7 @@
 Lorenzo Vannoni and Daniel Killian - Stat 1560 Final Project
 
 
-## Do short layovers cause RIPTA buses start the next trip late, and how many riders does that affect?
+## Do short layovers cause RIPTA buses to start the next trip late, and how many riders does that affect?
 
 ## Results 
 TBD Once we complete the final analysis 
@@ -22,6 +22,17 @@ Can be installed by
 ```r
 install.packages(c("tidyverse", "testthat"))
 ```
+## How to Run 
+
+1. Put `otp_simulated_january.csv` and `ridership_simulated_january.csv` in a `data/` folder in the project. The folder is git-ignored, so the data is never pushed.
+2. Open `ripta-layover.Rproj` in RStudio.
+3. Run:
+
+```r
+source("run_analysis.R")
+```
+
+This loads and cleans the data, builds the run chains, measures the ripple effect, compares layover rules, saves the plot to `figures/results.png`, and runs the pipeline checks.
 
 ## Data
 The analysis uses two simulated January 2024 datasets provided by Professor Paul which aren't stored in this repo. 
@@ -38,25 +49,27 @@ The analysis uses two simulated January 2024 datasets provided by Professor Paul
 | Trip | One bus trip on one day, key identifiers are `Date` + `Route` + `Trip`. The same trip numbers repeat across days. |
 | Run | All the trips a single bus drives in a day, identified by `Date` + `RunId`. |
 | Layover | Number of minutes from a trip's last scheduled stop to the next trip's first scheduled stop in the same run. |
-| Slack | Number of minutes from the bus's physical arrival to the next trip's scheduled start. Negative slack means the bus arrived late ( after the next trip was due to leave). |
+| Slack | Number of minutes from the bus's physical arrival to the next trip's scheduled start. Negative slack means the bus arrived late (after the next trip was due to leave). |
 | Start delay | How late a trip left its first stop, in minutes. |
 | Late | Greater than 5 minutes behind schedule. |
 | Early | Less than 1 minute ahead of schedule. |
+| Shock | A trip that ends at least 5 minutes late (used in `events()`). |
+| Leftover | Delay the model predicts carries into the next trip: max(0, end delay - layover). |
 | Boardings | Total number of riders on a trip (the sum of `Ride.Count`). |
 | Next-trip boardings | Riders on the next trip in the same run (people actually affected). |
 
-## General Approach/Psuedocode 
-Project inputs: OTP data with one row for every trip per timepoint
-                Ridership Data with one row per boarding
-1. otp_clean(): takes the OTP data and cleans it by removing duplicates, changing classes to make data more workable and
-   computing the delays in minutes
-2. trips(): takes the clean otp makes a table with one row per every trip
-3. chains(): takes trips (ordered by start time) and gives us the next trip, the layover (scheduled start-  scheduled end),
-   slack (scheduled start - actual end)
-4. rid_clean(): takes the ridership data and cleans it by changing classes to make data more workable and flagging 
-   missingness
-5. boardings(): takes the clean ridership data and sums the Ride.count column for each date, route, trip combo
-6. weighted_trips(): takes boardings and chains to weight trips based on how many riders are affected. 
+## General Approach/Pseudocode
+Project inputs: OTP data with one row for every trip per point of time
+                Ridership data with one row per boarding
+1. clean_otp(): cleans the OTP data, sets IDs as text, and computes delays in minutes
+2. make_trip_table(): takes the clean OTP data and makes a table with one row per trip
+3. run_chains(): orders trips within each run and adds the next trip, the layover (next scheduled start - scheduled end) and slack (next scheduled start - actual end)
+4. clean_ridership(): cleans the ridership data, sets IDs as text, and flags missing keys
+5. run_boardings(): sums the Ride.Count column for each Date, Route, Trip combination
+6. weighted_trips(): adds the number of riders on the next trip in the run
+7. ripple_by_layover(): compares actual next-trip delay with the model's leftover, max(0, end delay - layover), by layover length
+8. events(): measures how far a late trip's delay carries 1, 2 and 3 trips ahead
+9. apply_rule() / simulate_run() / optimize_layover(): reassign layover minutes within each run under different rules and compare the predicted rider-weighted delay
    
 
 
